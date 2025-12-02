@@ -21,15 +21,15 @@ Two experiments were performed:
 ## 2. Environment Setup
 ### Scene Setup
 
-*   Simple 3D room (fixed size).
+*   Simple 3D room (fixed size)
     
-*   **Agent**: capsule with Rigidbody.
+*   **Agent**: capsule with Rigidbody
     
-*   **Ball**: sphere with Rigidbody.
+*   **Ball**: sphere with Rigidbody
     
-*   **Target**: static position in the scene.
+*   **Target**: static position in the scene
     
-*   Spawn positions are **fixed** for controlled experiments (random spawn code is commented out).
+*   Spawn positions are **fixed** for controlled experiments (random spawn code is commented out)
     
 
 ### Initialization
@@ -49,38 +49,68 @@ ballRb.WakeUp();
 
 
 ### Episode Reset
+```
+public override void OnEpisodeBegin()
+{
+    ballInTargetZone = false;
 
-Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQLGroovyHTMLJavaJavaScriptJSONJSXKotlinLaTeXLessLuaMakefileMarkdownMATLABMarkupObjective-CPerlPHPPowerShell.propertiesProtocol BuffersPythonRRubySass (Sass)Sass (Scss)SchemeSQLShellSwiftSVGTSXTypeScriptWebAssemblyYAMLXML`   public override void OnEpisodeBegin()  {      ballInTargetZone = false;      agentRb.velocity = Vector3.zero;      agentRb.angularVelocity = Vector3.zero;      ballRb.velocity = Vector3.zero;      ballRb.angularVelocity = Vector3.zero;      // DEFAULT SPAWN      transform.position = startAgentPos;      transform.rotation = startAgentRot;      ball.position = startBallPos;      ball.rotation = startBallRot;      previousBallToTargetDist = Vector3.Distance(ball.position, target.position);      SuccessTracker.Add(0);      if (cornerDetector) cornerDetector.wallsTouching = 0;  }   `
+    agentRb.velocity = Vector3.zero;
+    agentRb.angularVelocity = Vector3.zero;
+    ballRb.velocity = Vector3.zero;
+    ballRb.angularVelocity = Vector3.zero;
+
+    // DEFAULT SPAWN
+    transform.position = startAgentPos;
+    transform.rotation = startAgentRot;
+
+    ball.position = startBallPos;
+    ball.rotation = startBallRot;
+
+    previousBallToTargetDist = Vector3.Distance(ball.position, target.position);
+
+    SuccessTracker.Add(0);
+    if (cornerDetector) cornerDetector.wallsTouching = 0;
+}
+```
 
 Observations
 ------------
 
 The agent uses **vector observations** only (no visual observations).
 
-Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQLGroovyHTMLJavaJavaScriptJSONJSXKotlinLaTeXLessLuaMakefileMarkdownMATLABMarkupObjective-CPerlPHPPowerShell.propertiesProtocol BuffersPythonRRubySass (Sass)Sass (Scss)SchemeSQLShellSwiftSVGTSXTypeScriptWebAssemblyYAMLXML`   public override void CollectObservations(VectorSensor sensor)  {      Vector3 agentToBall = ball.position - transform.position;      sensor.AddObservation(agentToBall.normalized);      sensor.AddObservation(agentToBall.magnitude);      Vector3 ballToTarget = target.position - ball.position;      sensor.AddObservation(ballToTarget.normalized);      sensor.AddObservation(ballToTarget.magnitude);      sensor.AddObservation(agentRb.velocity);      sensor.AddObservation(agentRb.angularVelocity);      sensor.AddObservation(ballRb.velocity);  }   `
+```
+public override void CollectObservations(VectorSensor sensor)
+{
+    Vector3 agentToBall = ball.position - transform.position;
+    sensor.AddObservation(agentToBall.normalized);
+    sensor.AddObservation(agentToBall.magnitude);
+
+    Vector3 ballToTarget = target.position - ball.position;
+    sensor.AddObservation(ballToTarget.normalized);
+    sensor.AddObservation(ballToTarget.magnitude);
+
+    sensor.AddObservation(agentRb.velocity);
+    sensor.AddObservation(agentRb.angularVelocity);
+    sensor.AddObservation(ballRb.velocity);
+}
+```
+
 
 Included information:
 
-*   Agent → ball:
-    
+*   Agent - ball:    
     *   normalized direction
-        
     *   distance
         
-*   Ball → target:
-    
-    *   normalized direction
-        
+*   Ball - target:    
+    *   normalized direction        
     *   distance
         
-*   Agent:
-    
-    *   velocity
-        
+*   Agent:    
+    *   velocity        
     *   angular velocity
         
-*   Ball:
-    
+*   Ball:    
     *   velocity
         
 
@@ -89,46 +119,104 @@ Actions
 
 The agent outputs **3 continuous actions**:
 
-1.  Move on X-axis (left/right).
+1.  Move on X-axis (left/right)
     
-2.  Move on Z-axis (forward/back).
+2.  Move on Z-axis (forward/back)
     
-3.  Rotate around Y-axis.
+3.  Rotate around Y-axis
     
 
 ### Action Application
 
-Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQLGroovyHTMLJavaJavaScriptJSONJSXKotlinLaTeXLessLuaMakefileMarkdownMATLABMarkupObjective-CPerlPHPPowerShell.propertiesProtocol BuffersPythonRRubySass (Sass)Sass (Scss)SchemeSQLShellSwiftSVGTSXTypeScriptWebAssemblyYAMLXML`   public override void OnActionReceived(ActionBuffers actions)  {      var move = new Vector3(actions.ContinuousActions[0], 0, actions.ContinuousActions[1]);      var rotate = actions.ContinuousActions[2];      agentRb.AddForce(move * forceMultiplier);      if (agentRb.angularVelocity.magnitude < 1f)          agentRb.AddTorque(Vector3.up * rotate * torqueMultiplier);      // Reward ball progress toward the goal      var currentBallToTargetDist = Vector3.Distance(ball.position, target.position);      var delta = previousBallToTargetDist - currentBallToTargetDist;      previousBallToTargetDist = currentBallToTargetDist;      if (delta > 0f) AddReward(0.1f * delta);      // Step penalty      AddReward(-0.001f);  }   `
+```
+public override void OnActionReceived(ActionBuffers actions)
+{
+    var move = new Vector3(actions.ContinuousActions[0], 0, actions.ContinuousActions[1]);
+    var rotate = actions.ContinuousActions[2];
+
+    agentRb.AddForce(move * forceMultiplier);
+
+    if (agentRb.angularVelocity.magnitude < 1f)
+        agentRb.AddTorque(Vector3.up * rotate * torqueMultiplier);
+
+    // Reward ball progress toward the goal
+    var currentBallToTargetDist = Vector3.Distance(ball.position, target.position);
+    var delta = previousBallToTargetDist - currentBallToTargetDist;
+    previousBallToTargetDist = currentBallToTargetDist;
+    if (delta > 0f) AddReward(0.1f * delta);
+
+    // Step penalty
+    AddReward(-0.001f);
+}
+```
 
 ### Heuristic Controls
 
-Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQLGroovyHTMLJavaJavaScriptJSONJSXKotlinLaTeXLessLuaMakefileMarkdownMATLABMarkupObjective-CPerlPHPPowerShell.propertiesProtocol BuffersPythonRRubySass (Sass)Sass (Scss)SchemeSQLShellSwiftSVGTSXTypeScriptWebAssemblyYAMLXML`   public override void Heuristic(in ActionBuffers actionsOut)  {      var c = actionsOut.ContinuousActions;      c[0] = Input.GetAxis("Horizontal");      c[1] = Input.GetAxis("Vertical");      c[2] = Input.GetKey(KeyCode.Q) ? -1f : Input.GetKey(KeyCode.E) ? 1f : 0f;  }   `
+```
+public override void Heuristic(in ActionBuffers actionsOut)
+{
+    var c = actionsOut.ContinuousActions;
+    c[0] = Input.GetAxis("Horizontal");
+    c[1] = Input.GetAxis("Vertical");
+    c[2] = Input.GetKey(KeyCode.Q) ? -1f : Input.GetKey(KeyCode.E) ? 1f : 0f;
+}
+```
 
 Reward Function
 ---------------
 
 The final reward system used in experiments is **lightly shaped**:
 
-*   Progress reward: ball moving closer to target.
+*   Progress reward: ball moving closer to target
     
-*   Collision reward: agent colliding with the ball.
+*   Collision reward: agent colliding with the ball
     
-*   Step penalty: small negative reward each step.
+*   Step penalty: small negative reward each step
     
-*   Success reward: large positive reward when ball reaches target.
+*   Success reward: large positive reward when ball reaches target
     
 
 ### Progress Reward and Step Penalty
 
-Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQLGroovyHTMLJavaJavaScriptJSONJSXKotlinLaTeXLessLuaMakefileMarkdownMATLABMarkupObjective-CPerlPHPPowerShell.propertiesProtocol BuffersPythonRRubySass (Sass)Sass (Scss)SchemeSQLShellSwiftSVGTSXTypeScriptWebAssemblyYAMLXML`   // Inside OnActionReceived  var currentBallToTargetDist = Vector3.Distance(ball.position, target.position);  var delta = previousBallToTargetDist - currentBallToTargetDist;  previousBallToTargetDist = currentBallToTargetDist;  if (delta > 0f)      AddReward(0.1f * delta);   // reward for progress  AddReward(-0.001f);            // step penalty   `
+```
+// Inside OnActionReceived
+var currentBallToTargetDist = Vector3.Distance(ball.position, target.position);
+var delta = previousBallToTargetDist - currentBallToTargetDist;
+previousBallToTargetDist = currentBallToTargetDist;
+
+if (delta > 0f)
+    AddReward(0.1f * delta);   // reward for progress
+
+AddReward(-0.001f);            // step penalty
+```
 
 ### Collision Reward
 
-Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQLGroovyHTMLJavaJavaScriptJSONJSXKotlinLaTeXLessLuaMakefileMarkdownMATLABMarkupObjective-CPerlPHPPowerShell.propertiesProtocol BuffersPythonRRubySass (Sass)Sass (Scss)SchemeSQLShellSwiftSVGTSXTypeScriptWebAssemblyYAMLXML`   private void OnCollisionEnter(Collision collision)  {      if (collision.gameObject.CompareTag("Ball"))      {          AddReward(0.2f);       // reward for hitting the ball      }  }   `
+```
+private void OnCollisionEnter(Collision collision)
+{
+    if (collision.gameObject.CompareTag("Ball"))
+    {
+        AddReward(0.2f);       // reward for hitting the ball
+    }
+}
+```
 
 ### Success Reward and Logging
 
-Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQLGroovyHTMLJavaJavaScriptJSONJSXKotlinLaTeXLessLuaMakefileMarkdownMATLABMarkupObjective-CPerlPHPPowerShell.propertiesProtocol BuffersPythonRRubySass (Sass)Sass (Scss)SchemeSQLShellSwiftSVGTSXTypeScriptWebAssemblyYAMLXML`   public void NotifyBallEnteredGoal()  {      ballInTargetZone = true;      SuccessTracker.Add(1);      AddReward(3f);             // main success reward      EndEpisode();      var rate = SuccessTracker.GetRate();      Academy.Instance.StatsRecorder.Add("PushBall/SuccessRate", rate);      Debug.Log($"Success Rate: {rate:P2}");  }   `
+```
+public void NotifyBallEnteredGoal()
+{
+    ballInTargetZone = true;
+    SuccessTracker.Add(1);
+    AddReward(3f);             // main success reward
+    EndEpisode();
+
+    var rate = SuccessTracker.GetRate();
+    Academy.Instance.StatsRecorder.Add("PushBall/SuccessRate", rate);
+    Debug.Log($"Success Rate: {rate:P2}");
+}
+```
 
 Experiment 1 – Network Width Variation
 --------------------------------------
@@ -139,13 +227,13 @@ Evaluate how network width affects learning speed and stability on the PushBall 
 
 ### Shared Settings
 
-*   PPO trainer.
+*   PPO trainer
     
-*   Same environment, observations, actions, and reward function.
+*   Same environment, observations, actions, and reward function
     
-*   Same batch size, buffer size, learning rate, and other PPO hyperparameters.
+*   Same batch size, buffer size, learning rate, and other PPO hyperparameters
     
-*   Same maximum steps and time horizon.
+*   Same maximum steps and time horizon
     
 
 ### Network Configurations
@@ -159,9 +247,9 @@ Evaluate how network width affects learning speed and stability on the PushBall 
 
 Each configuration was trained on:
 
-*   MacBook Pro (M3 Max).
+*   MacBook Pro (M3 Max)
     
-*   Windows 11 (RTX 4090).
+*   Windows 11 (RTX 4090)
     
 
 ### Summary of Findings
@@ -170,15 +258,15 @@ Each configuration was trained on:
     
 *   hidden\_units = 128 gave the best balance between:
     
-    *   convergence speed,
+    *   convergence speed
         
-    *   stability of the learning curve,
+    *   stability of the learning curve
         
-    *   and training time.
+    *   and training time
         
 *   hidden\_units = 64 worked but showed more variance.
     
-*   hidden\_units = 256 did not provide a significant improvement for this simple environment.
+*   hidden\_units = 256 did not provide a significant improvement for this simple environment. Actually it was struggling for a longer period
     
 *   Windows runs consistently finished faster in wall-clock time due to higher throughput.
     
@@ -192,32 +280,32 @@ Experiment 2 – Batch Size Variation (Primary Evaluation Task)
 
 With the network width fixed to 128, evaluate how **PPO batch size** affects:
 
-*   learning behaviour,
+*   learning behaviour
     
-*   training stability,
+*   training stability
     
-*   and hardware performance (Mac vs Windows).
+*   and hardware performance (Mac vs Windows)
     
 
 ### Fixed Configuration
 
-*   PPO trainer.
+*   PPO trainer configuration
     
-*   hidden\_units = 128, num\_layers = 2.
+*   hidden\_units = 128, num\_layers = 2
     
-*   Same environment and reward function as in Experiment 1.
+*   Same environment and reward function as in Experiment 1
     
 *   Same:
     
-    *   learning rate,
+    *   learning rate
         
-    *   buffer size ratio,
+    *   buffer size ratio
         
-    *   max steps,
+    *   max steps
         
-    *   time horizon,
+    *   time horizon
         
-    *   and other PPO hyperparameters.
+    *   and other PPO hyperparameters
         
 
 ### Batch Sizes Tested
@@ -242,19 +330,19 @@ Total: **6 runs**.
 
 *   Smaller batch size:
     
-    *   More frequent updates.
+    *   More frequent updates
         
-    *   Noisier gradients.
+    *   Noisier gradients
         
-    *   Faster early learning in wall-clock time.
+    *   Faster early learning in wall-clock time
         
 *   Larger batch size:
     
-    *   Less frequent updates.
+    *   Less frequent updates
         
-    *   Smoother, more stable learning curves.
+    *   Smoother, more stable learning curves
         
-    *   Higher computational and memory cost per update.
+    *   Higher computational and memory cost per update
         
 
 ### Observed Behaviour
@@ -274,26 +362,26 @@ Total: **6 runs**.
 
 *   Good trade-off between:
     
-    *   stability,
+    *   stability
         
-    *   convergence speed,
+    *   convergence speed
         
-    *   and compute cost.
+    *   and compute cost
         
-*   Becomes a practical “default” choice for this environment.
+*   Becomes a practical “default” choice for this environment
     
 
 #### batch\_size = 4096
 
-*   Very smooth and stable learning curves.
+*   Very smooth and stable learning curves
     
-*   Fewer updates per unit time.
+*   Fewer updates per unit time
     
 *   Clearly higher computational load:
     
-    *   Windows handles this well (high steps/sec).
+    *   Windows handles this well (high steps/sec)
         
-    *   Mac shows a significant drop in steps/sec and longer time to converge.
+    *   Mac shows a significant drop in steps/sec and longer time to converge
         
 
 Hardware Comparison
@@ -301,24 +389,24 @@ Hardware Comparison
 
 ### MacBook Pro (M3 Max)
 
-*   Handles batch\_size = 1024 and 2048 without major issues.
+*   Handles batch\_size = 1024 and 2048 without major issues
     
 *   With batch\_size = 4096:
-    
-    *   Steps per second drop noticeably.
+   
+    *   Steps per second drop noticeably
         
-    *   Training time increases significantly.
+    *   Training time increases significantly
         
-*   Becomes the bottleneck at the largest batch size.
+*   Becomes the bottleneck at the largest batch size
     
 
 ### Windows Desktop (Ryzen 9 + RTX 4090)
 
-*   Maintains high throughput for all tested batch sizes.
+*   Maintains high throughput for all tested batch sizes
     
-*   Converges faster in wall-clock time across 1024 / 2048 / 4096.
+*   Converges faster in wall-clock time across 1024 / 2048 / 4096
     
-*   Large batch sizes are less problematic due to stronger CPU/GPU.
+*   Large batch sizes are less problematic due to stronger CPU/GPU
     
 
 Conclusions
@@ -326,23 +414,23 @@ Conclusions
 
 *   **Network width:**
     
-    *   hidden\_units = 128 is sufficient for the PushBall task.
+    *   hidden\_units = 128 is sufficient for the PushBall task
         
-    *   Larger networks did not significantly improve results.
+    *   Larger networks did not significantly improve results
         
 *   **Batch size:**
     
-    *   Strongly affects learning dynamics and stability.
+    *   Strongly affects learning dynamics and stability
         
-    *   Smaller batches (1024) → faster but noisier training.
+    *   Smaller batches (1024) → faster but noisier training
         
-    *   Larger batches (4096) → smoother learning but much heavier computation.
+    *   Larger batches (4096) → smoother learning but much heavier computation
         
 *   **Hardware:**
     
-    *   The Windows machine scales better with larger batch sizes.
+    *   The Windows machine scales better with larger batch sizes
         
-    *   The MacBook M3 Max becomes a performance bottleneck at high batch sizes.
+    *   The MacBook M3 Max becomes a performance bottleneck at high batch sizes
         
 
 **Best overall configuration for this task:**
@@ -365,9 +453,9 @@ Possible extensions:
         
     *   buffer\_size
         
-*   Add static obstacles or additional boxes to increase environment complexity.
+*   Add static obstacles or additional boxes to increase environment complexity
     
-*   Compare curriculum learning vs no curriculum.
+*   Compare curriculum learning vs no curriculum
     
-*   Repeat the batch size evaluation using **SAC** instead of PPO.
+*   Repeat the batch size evaluation using **SAC** instead of PPO
 
