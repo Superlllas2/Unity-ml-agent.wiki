@@ -23,9 +23,9 @@ Two experiments were performed:
 
 *   Simple 3D room (fixed size)
     
-*   **Agent**: capsule with Rigidbody
+*   **Agent**: sphere with Rigidbody
     
-*   **Ball**: sphere with Rigidbody
+*   **Ball**: cube with Rigidbody
     
 *   **Target**: static position in the scene
     
@@ -167,13 +167,13 @@ Reward Function
 
 The final reward system used in experiments is **lightly shaped**:
 
-*   Progress reward: ball moving closer to target
+* Progress reward: ball moving closer to target
     
-*   Collision reward: agent colliding with the ball
+* Collision reward: agent colliding with the ball (was abused by the agent sometimes, it thought that touching it many times is correct)
     
-*   Step penalty: small negative reward each step
+* Step penalty: small negative reward each step
     
-*   Success reward: large positive reward when ball reaches target
+* Success reward: large positive reward when ball reaches target
     
 
 ### Progress Reward and Step Penalty
@@ -223,55 +223,45 @@ Experiment 1 – Network Width Variation
 
 ### Goal
 
-Evaluate how network width affects learning speed and stability on the PushBall task.
+Evaluate how network width affects learning speed and stability on the PushBall task. Assumption, was that small network will be fine, but the bigger it gets, noticeably difficult it gets to do a simple task. In simple words, it is too smart for a simple task.
 
 ### Shared Settings
 
-*   PPO trainer
+* PPO trainer
     
-*   Same environment, observations, actions, and reward function
+* Same environment, observations, actions, and reward function
     
-*   Same batch size, buffer size, learning rate, and other PPO hyperparameters
+* Same batch size, buffer size, learning rate, and other PPO hyperparameters
     
-*   Same maximum steps and time horizon
+* Same maximum steps and time horizon
     
 
 ### Network Configurations
 
-*   hidden\_units = 64
+* hidden\_units = 64
     
-*   hidden\_units = 128
+* hidden\_units = 128
     
-*   hidden\_units = 256
-    
-
-Each configuration was trained on:
-
-*   MacBook Pro (M3 Max)
-    
-*   Windows 11 (RTX 4090)
+* hidden\_units = 256
     
 
 ### Summary of Findings
 
-*   All three network widths were capable of solving the task.
+* All three network widths were capable of solving the task. Although it was much more difficult for a big network to do the same task. It needs more data to work better. Basically for a big network will take longer for a simple task, but it will be faster to complete a complex task.
     
-*   hidden\_units = 128 gave the best balance between:
-    
-    *   convergence speed
+* hidden\_units = 128 gave the best balance between:   
+    * convergence speed        
+    * stability of the learning curve   
+    * and training time
         
-    *   stability of the learning curve
-        
-    *   and training time
-        
-*   hidden\_units = 64 worked but showed more variance.
+* hidden\_units = 64 worked but was a bit slower
     
-*   hidden\_units = 256 did not provide a significant improvement for this simple environment. Actually it was struggling for a longer period
+* hidden\_units = 256 did not provide a significant improvement for this simple environment. Actually it was struggling for a longer period
     
-*   Windows runs consistently finished faster in wall-clock time due to higher throughput.
+* Windows runs consistently finished faster in wall-clock time due to higher throughput.
     
 
-**Conclusion:** hidden\_units = 128 was selected as the baseline architecture for Experiment 2.
+**Conclusion:** hidden\_units = 128 was selected as the baseline architecture for Experiment 2. It was the fastest to learn. However, interesting enough, once hidden\_units = 128 got some success, if was really fast to become stable.
 
 Experiment 2 – Batch Size Variation (Primary Evaluation Task)
 -------------------------------------------------------------
@@ -289,99 +279,81 @@ With the network width fixed to 128, evaluate how **PPO batch size** affects:
 
 ### Fixed Configuration
 
-*   PPO trainer configuration
+* PPO trainer configuration
     
-*   hidden\_units = 128, num\_layers = 2
+* hidden\_units = 128, num\_layers = 2
     
-*   Same environment and reward function as in Experiment 1
+* Same environment and reward function as in Experiment 1
     
-*   Same:
-    
-    *   learning rate
-        
-    *   buffer size ratio
-        
-    *   max steps
-        
-    *   time horizon
-        
-    *   and other PPO hyperparameters
+* Same:    
+    * learning rate        
+    * buffer size ratio        
+    * max steps        
+    * time horizon        
+    * and other PPO hyperparameters
         
 
 ### Batch Sizes Tested
 
-*   batch\_size = 1024
+* batch\_size = 1024
     
-*   batch\_size = 2048
+* batch\_size = 2048
     
-*   batch\_size = 4096
-    
-
-Each batch size was tested on:
-
-*   MacBook Pro (M3 Max).
-    
-*   Windows 11 (RTX 4090).
+* batch\_size = 4096
     
 
 Total: **6 runs**.
 
 ### Expected Effects of Batch Size
 
-*   Smaller batch size:
+* Smaller batch size:
+   
+    * More frequent updates
+        
+    * Noisier gradients
+        
+    * Faster early learning in wall-clock time
+        
+* Larger batch size:
     
-    *   More frequent updates
+    * Less frequent updates
         
-    *   Noisier gradients
+    * Smoother, more stable learning curves
         
-    *   Faster early learning in wall-clock time
-        
-*   Larger batch size:
-    
-    *   Less frequent updates
-        
-    *   Smoother, more stable learning curves
-        
-    *   Higher computational and memory cost per update
+    * Higher computational and memory cost per update
         
 
 ### Observed Behaviour
 
 #### batch\_size = 1024
 
-*   High update frequency.
+* High update frequency, as expected
     
-*   Learning curves more noisy and spiky.
+* Learning curves more noisy and spiky
     
-*   Faster initial improvement in wall-clock time.
+* Faster initial improvement in wall-clock time
     
-*   Lower per-update compute cost on both machines.
+* Lower per-update compute cost on both machines. The hardware was not as used
+
+* With a small batch size, the agent has to succeed quickly, otherwise it makes wrong conclusions. For example, when the batch was 1024, it though that touching the box many times is success, because his step reward was partially covered by the reward of touching the box. Even though, agent pushed it few times closer to the target zone, it did not learn it.
+
+* Basically, it couldn't learn, because batch sizes were too small. It was making wrong conclusions.
     
 
 #### batch\_size = 2048
 
-*   Good trade-off between:
-    
-    *   stability
+* Good balance between stability, convergence speed and compute cost
         
-    *   convergence speed
-        
-    *   and compute cost
-        
-*   Becomes a practical “default” choice for this environment
+* It's a practical default choice for this environment
     
 
 #### batch\_size = 4096
 
-*   Very smooth and stable learning curves
+* Very smooth and stable learning curves
     
-*   Fewer updates per unit time
+* Fewer updates per second, takes more time per step
     
-*   Clearly higher computational load:
-    
-    *   Windows handles this well (high steps/sec)
-        
-    *   Mac shows a significant drop in steps/sec and longer time to converge
+* Clearly higher computational load. Windows handles this well, Mac shows a significant drop in steps/sec and longer time to converge
         
 
 Hardware Comparison
@@ -389,34 +361,34 @@ Hardware Comparison
 
 ### MacBook Pro (M3 Max)
 
-*   Handles batch\_size = 1024 and 2048 without major issues
+* Handles batch\_size = 1024 and 2048 without major issues
     
-*   With batch\_size = 4096:
-   
-    *   Steps per second drop noticeably
+* With batch\_size = 4096:   
+    * Steps per second drop noticeably       
+    * Training time increases significantly
         
-    *   Training time increases significantly
-        
-*   Becomes the bottleneck at the largest batch size
+* Becomes the bottleneck at the largest batch size
     
 
 ### Windows Desktop (Ryzen 9 + RTX 4090)
 
-*   Maintains high throughput for all tested batch sizes
+* Maintains high throughput for all tested batch sizes
     
-*   Converges faster in wall-clock time across 1024 / 2048 / 4096
+* Converges faster in wall-clock time across 1024 / 2048 / 4096
     
-*   Large batch sizes are less problematic due to stronger CPU/GPU
+* Large batch sizes are less problematic due to stronger CPU/GPU
     
 
 Conclusions
 -----------
+**General**
+It was complicated to understand what is exactly going wrong in the learning process. Wether it is a noisy reward system or randomness, or anything else. I was experimenting and saw different outputs in the learning curves. The most frustration is randomness, because PPO algorithm has its seed and it can take some little to infinity amount of time to reach the first rewards, but it also has to make some sensible conclusions out of it. Initially it is frustrating when I did not know exactly what was the reason for the agent to fail learning. At some point when I decided to simplify the rewarding system, it shown good results. Most of the trainings, it was fast to learn. The lowest time was 5 minutes to reach the goal. Some of them never reached the desired goal, even in 5 hours of training. The longest time to reach success was 2.5 hours. So **even though PPO parameters affect learning curve a lot, the most important is the experience with agent trainings**.
 
 *   **Network width:**
     
     *   hidden\_units = 128 is sufficient for the PushBall task
         
-    *   Larger networks did not significantly improve results
+    *   Larger networks did not significantly improve results. It actually made learning more difficult, for a simple task like pushing box.
         
 *   **Batch size:**
     
@@ -428,7 +400,7 @@ Conclusions
         
 *   **Hardware:**
     
-    *   The Windows machine scales better with larger batch sizes
+    *   The Windows machine scales better with larger batch sizes. It generally faster than Mac.
         
     *   The MacBook M3 Max becomes a performance bottleneck at high batch sizes
         
@@ -445,17 +417,5 @@ Conclusions
 Future Work
 -----------
 
-Possible extensions:
-
-*   Vary additional PPO hyperparameters:
-    
-    *   learning\_rate
-        
-    *   buffer\_size
-        
-*   Add static obstacles or additional boxes to increase environment complexity
-    
-*   Compare curriculum learning vs no curriculum
-    
-*   Repeat the batch size evaluation using **SAC** instead of PPO
+Possible extensions: Add static obstacles or additional boxes to increase environment complexity. Play with the PPO parameters making it according to difficulty of the environment. If the task/environments gets too complicated, try testing curriculum learning. Repeat the batch size evaluation using **SAC** instead of **PPO**.
 
