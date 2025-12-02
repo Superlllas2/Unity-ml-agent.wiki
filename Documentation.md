@@ -337,8 +337,7 @@ Total: **6 runs**.
 
 * With a small batch size, the agent has to succeed quickly, otherwise it makes wrong conclusions. For example, when the batch was 1024, it though that touching the box many times is success, because his step reward was partially covered by the reward of touching the box. Even though, agent pushed it few times closer to the target zone, it did not learn it.
 
-* Basically, it couldn't learn, because batch sizes were too small. It was making wrong conclusions.
-    
+* In one of the tries it actually learned it. The agent was quick enough to learn, it only took just under 1mil steps, to be able to reach 100% success rate. The only issue is that it took more trainings to finally learn.
 
 #### batch\_size = 2048
 
