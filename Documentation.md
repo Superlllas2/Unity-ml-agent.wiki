@@ -244,10 +244,42 @@ Evaluate how network width affects learning speed and stability on the PushBall 
     
 * hidden\_units = 256
     
+Graphs
+------
+#### Cumulative Reward Overview:
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Network%20Cumulative%20Reward%20All.png)
+Hard to make any conclusions. It's here for just an overview.
+
+#### Cumulative Reward Big vs Small networks:
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Network%20Cumulative%20reward.png)
+It is clear, that the bigger networked struggled much more than a small one. It took less than 1 million steps for every small network agent to reach the goal. The absolute opposite for a big network.
+
+#### Cumulative Reward Medium Network Mac vs Windows:
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Network%20Cumulative%20Reward%202.png)
+This agent parameter setup, as of the end of the experiment, was the most stable and fitting for the task and environment I made. The task was simple enough to make the experiments running on quite small PPO parameters. This clearly shows, that agents trained on Mac were faster than agents trained on Windows. **This proves that for such simple environment, randomness is more important than hardware.**.
+
+#### Network Entropy Big vs Small networks:
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Network%20Entropy.png)
+Even with this graph it is possible to see, that the smaller network entropy drops faster, meaning that it is confident earlier. The big network spikes higher and takes more time to stable off. Generally speaking, smaller network agents reached lower entropy values faster than big network agents. It was also expected that the bigger network, would also have decay faster, having more steep graph, and we can see a tiny bit of the gray graph, the righ-most, that went down quickest.
+
+#### Network Entropy Big vs Small networks:
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Network%20Episode%20Length.png)
+Generally speaking, it was expected, that bigger networks would take more time to stabilize, and would be fluctuating more. It is visible, that the small network fas faster to lower down the episode length, when the big network struggled to learn fast.
+
+#### Network Policy Loss:
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Network%20Policy%20Loss.png)
+As expected, the same batch size resulted in kind of the same policy loss values. It stayed within one zone. The experiment 2 with different batch sizes showed a very different result. This is not very valuable experiment network wise, but it proves that batch size matters, check out the policy loss in the second experiment.
+
+#### Network Value Loss:
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Network%20Value%20Loss.png)
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Network%20Value%20Loss%202.png)
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Network%20Value%20Loss%203.png)
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Network%20Value%20Loss%204.png)
+Here are the comparison of every experiment in the small environment with a small network with an according experiment in a big environment with a big network. Basically **value loss** tells us how sure the agent is about whether it's doing well or badly. Lower value loss means it understands the situation better. As expected, big network drop value loss faster at the beginning because they have more capacity and can quickly memorize early patterns, however, those patterns are wrong attempts, as expected. So they become confident early, but confident about failing. Later, when the agent finally starts doing the task correctly, the big network has to unlearn that wrong confidence, which caused spikes and instability before it became stable again. Smaller networks drop value loss more slowly because they can’t quickly memorize everything. They stay uncertain longer, but once the behavior improves, they end up learning the correct pattern more smoothly with fewer spikes.
 
 ### Summary of Findings
 
-* All three network widths were capable of solving the task. Although it was much more difficult for a big network to do the same task. It needs more data to work better. Basically for a big network will take longer for a simple task, but it will be faster to complete a complex task.
+* All three network widths were capable of solving the task. Although it was much more difficult for a big network to do the same task. It needs more data to work better. Basically for a big network will take longer for a simple task, but it will be faster to complete a complex task. But, **if the task for harder, then, bigger network would be more stable** in the end. We could see that on the entropy graph, where in the end, the gray line becomes very vertical, and that's the big network effect. Also, the smaller network had troubles making resultative outcomes from what was happening, when the big network was overfitting the task, that was a difficulty in another way.
     
 * hidden\_units = 128 gave the best balance between:   
     * convergence speed        
@@ -270,11 +302,11 @@ Experiment 2 – Batch Size Variation (Primary Evaluation Task)
 
 With the network width fixed to 128, evaluate how **PPO batch size** affects:
 
-*   learning behaviour
+* learning behaviour
     
-*   training stability
+* training stability
     
-*   and hardware performance (Mac vs Windows)
+* and hardware performance (Mac vs Windows)
     
 
 ### Fixed Configuration
@@ -283,7 +315,7 @@ With the network width fixed to 128, evaluate how **PPO batch size** affects:
     
 * hidden\_units = 128, num\_layers = 2
     
-* Same environment and reward function as in Experiment 1
+* Same environments and reward function as in Experiment 1
     
 * Same:    
     * learning rate        
@@ -302,7 +334,7 @@ With the network width fixed to 128, evaluate how **PPO batch size** affects:
 * batch\_size = 4096
     
 
-Total: **6 runs**.
+Total: **12 runs**.
 
 ### Expected Effects of Batch Size
 
@@ -321,9 +353,36 @@ Total: **6 runs**.
     * Smoother, more stable learning curves
         
     * Higher computational and memory cost per update
-        
+   
+Graphs
+------
+     
+#### Overall Cumulative Reward:
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/BatchSize%20Cumulative%20Reward.png)
+That is just an overview of everything. This is difficult to make any use of it.
 
-### Observed Behaviour
+#### Batch Size 1024 Cumulative Reward:
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/BatchSize%20Cumulative%20Reward%202.png)
+Stable learning curves, it was expected to learn faster than a bigger network, but it seems to go unexpected way.
+
+#### Batch Size 4096 Cumulative Reward:
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/BatchSize%20Cumulative%20reward%203.png)
+Kind of following the same pattern, except the gray one. More unstable than a small batch size.
+
+#### Policy/Entropy:
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/BatchSize%20Entropy.png)
+Entropy decreases normally for almost all runs, which means agents explore early and then commit to a stable strategy (less randomness). Some runs drop faster than others, I can't tell if that's because of the batch size. A few curves went higher, meaning those agents kept more exploration and learned slower and less confidently.
+
+#### Episode Length:
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/BatchSize%20Episode%20Length.png)
+Episode length drops once the agent learns the task, which confirms successful convergence. Runs with a long lines before dropping show slower learning.
+
+#### Policy Loss:
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/BatchSize%20Policy%20Loss.png)
+This graph came as expected. Higher batch sizes produced smaller policy updates per iteration.
+
+#### Overall
+The final outcome is similar across architectures, but efficiency is worse with increased network size. Event hough it is not that clear on these graphs, but that what I observed, when I was spectating the learning process.
 
 #### batch\_size = 1024
 
@@ -338,6 +397,10 @@ Total: **6 runs**.
 * With a small batch size, the agent has to succeed quickly, otherwise it makes wrong conclusions. For example, when the batch was 1024, it though that touching the box many times is success, because his step reward was partially covered by the reward of touching the box. Even though, agent pushed it few times closer to the target zone, it did not learn it.
 
 * In one of the tries it actually learned it. The agent was quick enough to learn, it only took just under 1mil steps, to be able to reach 100% success rate. The only issue is that it took more trainings to finally learn.
+
+
+Evaluation
+----------
 
 #### batch\_size = 2048
 
@@ -366,7 +429,7 @@ Hardware Comparison
     * Steps per second drop noticeably       
     * Training time increases significantly
         
-* Becomes the bottleneck at the largest batch size
+* Did not really become the bottleneck at the largest batch size
     
 
 ### Windows Desktop (Ryzen 9 + RTX 4090)
@@ -395,13 +458,13 @@ It was complicated to understand what is exactly going wrong in the learning pro
         
     *   Smaller batches (1024) → faster but noisier training
         
-    *   Larger batches (4096) → smoother learning but much heavier computation
+    *   Larger batches (4096) → smoother learning curves but much heavier computation
         
 *   **Hardware:**
     
-    *   The Windows machine scales better with larger batch sizes. It generally faster than Mac.
+    *   The Windows machine did its job faster. It generally faster than Mac.
         
-    *   The MacBook M3 Max becomes a performance bottleneck at high batch sizes
+    *   The MacBook M3 Max **did not** become a performance bottleneck at high batch sizes, as expected
         
 
 **Best overall configuration for this task:**
