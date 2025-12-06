@@ -247,31 +247,31 @@ Evaluate how network width affects learning speed and stability on the PushBall 
 Graphs
 ------
 #### Cumulative Reward Overview:
-![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Network%20Cumulative%20Reward%20All.png)
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Batch%20Size%20Overall%20Cumulative%20Reward.png)
 Hard to make any conclusions. It's here for just an overview.
 
 #### Cumulative Reward Big vs Small networks:
-![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Network%20Cumulative%20reward.png)
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Cumulative%20Reward%20Big%20vs%20Small%20networks.png)
 It is clear, that the bigger networked struggled much more than a small one. It took less than 1 million steps for every small network agent to reach the goal. The absolute opposite for a big network.
 
 #### Cumulative Reward Medium Network Mac vs Windows:
-![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Network%20Cumulative%20Reward%202.png)
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Cumulative%20Reward%20Medium%20Network%20Mac%20vs%20Windows.png)
 This agent parameter setup, as of the end of the experiment, was the most stable and fitting for the task and environment I made. The task was simple enough to make the experiments running on quite small PPO parameters. This clearly shows, that agents trained on Mac were faster than agents trained on Windows. **This proves that for such simple environment, randomness is more important than hardware.**.
 
 #### Network Entropy Big vs Small networks:
-![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Network%20Entropy.png)
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Network%20Entropy%20Big%20vs%20Small%20networks.png)
 Even with this graph it is possible to see, that the smaller network entropy drops faster, meaning that it is confident earlier. The big network spikes higher and takes more time to stable off. Generally speaking, smaller network agents reached lower entropy values faster than big network agents. It was also expected that the bigger network, would also have decay faster, having more steep graph, and we can see a tiny bit of the gray graph, the righ-most, that went down quickest.
 
-#### Network Entropy Big vs Small networks:
-![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Network%20Episode%20Length.png)
+#### Episode Length Big vs Small networks:
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Episode%20Length%20Big%20vs%20Small%20networks.png)
 Generally speaking, it was expected, that bigger networks would take more time to stabilize, and would be fluctuating more. It is visible, that the small network fas faster to lower down the episode length, when the big network struggled to learn fast.
 
 #### Network Policy Loss:
-![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Network%20Policy%20Loss.png)
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Network%20Policy%20Loss%20vs%20Small%20networks.png)
 As expected, the same batch size resulted in kind of the same policy loss values. It stayed within one zone. The experiment 2 with different batch sizes showed a very different result. This is not very valuable experiment network wise, but it proves that batch size matters, check out the policy loss in the second experiment.
 
 #### Network Value Loss:
-![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Network%20Value%20Loss.png)
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Network%20Value%20Loss%201.png)
 ![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Network%20Value%20Loss%202.png)
 ![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Network%20Value%20Loss%203.png)
 ![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Network%20Value%20Loss%204.png)
@@ -358,27 +358,27 @@ Graphs
 ------
      
 #### Overall Cumulative Reward:
-![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/BatchSize%20Cumulative%20Reward.png)
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Batch%20Size%20Overall%20Cumulative%20Reward.png)
 That is just an overview of everything. This is difficult to make any use of it.
 
 #### Batch Size 1024 Cumulative Reward:
-![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/BatchSize%20Cumulative%20Reward%202.png)
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Batch%20Size%201024%20Cumulative%20Reward.png)
 Stable learning curves, it was expected to learn faster than a bigger network, but it seems to go unexpected way.
 
 #### Batch Size 4096 Cumulative Reward:
-![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/BatchSize%20Cumulative%20reward%203.png)
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Batch%20Size%204096%20Cumulative%20Reward.png)
 Kind of following the same pattern, except the gray one. More unstable than a small batch size.
 
 #### Policy/Entropy:
-![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/BatchSize%20Entropy.png)
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Batch%20Size%20Policy%3AEntropy.png)
 Entropy decreases normally for almost all runs, which means agents explore early and then commit to a stable strategy (less randomness). Some runs drop faster than others, I can't tell if that's because of the batch size. A few curves went higher, meaning those agents kept more exploration and learned slower and less confidently.
 
 #### Episode Length:
-![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/BatchSize%20Episode%20Length.png)
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Batch%20Size%20Episode%20Length.png)
 Episode length drops once the agent learns the task, which confirms successful convergence. Runs with a long lines before dropping show slower learning.
 
 #### Policy Loss:
-![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/BatchSize%20Policy%20Loss.png)
+![alt](https://github.com/Superlllas2/AdvancedTools/blob/master/wiki_pictures/Batch%20Size%20Policy%20Loss.png)
 This graph came as expected. Higher batch sizes produced smaller policy updates per iteration.
 
 #### Overall
